@@ -1,14 +1,25 @@
+import { db } from '../db';
+import { notesTable } from '../db/schema';
 import { type GetNoteInput, type Note } from '../schema';
+import { eq } from 'drizzle-orm';
 
-export async function getNote(input: GetNoteInput): Promise<Note | null> {
-    // This is a placeholder declaration! Real code should be implemented here.
-    // The goal of this handler is fetching a single note by ID from the database.
-    // Returns null if the note is not found.
-    return Promise.resolve({
-        id: input.id,
-        title: "Placeholder Note",
-        content: "This is a placeholder note content",
-        created_at: new Date(),
-        updated_at: new Date()
-    } as Note);
-}
+export const getNote = async (input: GetNoteInput): Promise<Note | null> => {
+  try {
+    // Query the database for the note by ID
+    const result = await db.select()
+      .from(notesTable)
+      .where(eq(notesTable.id, input.id))
+      .execute();
+
+    // Return null if note not found
+    if (result.length === 0) {
+      return null;
+    }
+
+    // Return the found note
+    return result[0];
+  } catch (error) {
+    console.error('Note retrieval failed:', error);
+    throw error;
+  }
+};
